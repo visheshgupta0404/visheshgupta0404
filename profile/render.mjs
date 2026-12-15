@@ -4,11 +4,16 @@ import sharp from 'sharp';
 const root = new URL('../',import.meta.url), c=JSON.parse(await readFile(new URL('config.json',import.meta.url)));
 let data; try {data=JSON.parse(await readFile(new URL('data/github.json',import.meta.url)));} catch {}
 const out=new URL('cards/',import.meta.url); await mkdir(out,{recursive:true});
-// Focus on the face and smooth ASCII glyph noise before sampling square cells.
+// Sample the professional headshot as square cells, retaining the blazer and tie.
 const portraitSize=64;
-const portrait=await sharp(await readFile(new URL('../assets/ascii-portrait.png',import.meta.url)))
- .extract({left:190,top:0,width:900,height:900}).grayscale().blur(3)
- .resize(portraitSize,portraitSize,{fit:'cover',position:'north'}).normalise({lower:3,upper:97}).raw().toBuffer();
+const portraitSource=await readFile(new URL('../assets/professional-portrait.png',import.meta.url));
+const rgb=await sharp(portraitSource).resize(portraitSize,portraitSize,{fit:'contain',background:'#dddddd'}).removeAlpha().raw().toBuffer();
+// Remove only edge-connected neutral studio background, preserving facial highlights.
+const background=new Set(),queue=[];
+const visit=i=>{if(i<0||i>=portraitSize*portraitSize||background.has(i))return;const colors=[rgb[i*3],rgb[i*3+1],rgb[i*3+2]];if(Math.max(...colors)-Math.min(...colors)>18||Math.min(...colors)<140)return;background.add(i);queue.push(i);};
+for(let i=0;i<portraitSize;i++){visit(i);visit((portraitSize-1)*portraitSize+i);visit(i*portraitSize);visit(i*portraitSize+portraitSize-1);}
+for(let k=0;k<queue.length;k++){const i=queue[k],x=i%portraitSize;if(x>0)visit(i-1);if(x<portraitSize-1)visit(i+1);visit(i-portraitSize);visit(i+portraitSize);}
+const portrait=await sharp(rgb,{raw:{width:portraitSize,height:portraitSize,channels:3}}).grayscale().normalise({lower:2,upper:98}).raw().toBuffer();
 const glyphs={V:['10001','10001','10001','10001','10001','01010','00100'],I:['11111','00100','00100','00100','00100','00100','11111'],S:['01111','10000','10000','01110','00001','00001','11110'],H:['10001','10001','10001','11111','10001','10001','10001'],E:['11111','10000','10000','11110','10000','10000','11111'],G:['01111','10000','10000','10111','10001','10001','01110'],U:['10001','10001','10001','10001','10001','10001','01110'],P:['11110','10001','10001','11110','10000','10000','10000'],T:['11111','00100','00100','00100','00100','00100','00100'],A:['01110','10001','10001','11111','10001','10001','10001']};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const names=[];
@@ -19,9 +24,9 @@ function card(name,w,h,draw){ names.push(name); for(const theme of ['dark','ligh
  awaitWrite.push(writeFile(new URL(`${name}-${theme}.svg`,out),svg));}}
 const awaitWrite=[];
 card('header',1280,340,({p,text,sq})=>{
- const dark=p.bg==='#140a0b', shades=dark?['#24100f','#41151a','#621b24','#82242e','#a3323d','#bf4851','#d96369','#ed8285','#f7a3a2','#ffc2ba','#ffdbce','#fff0e4']:['#f1e2dd','#ead4cd','#dfbeb6','#d2a59d','#c28a83','#ad6e69','#965552','#803e40','#692e34','#54232c','#401a25','#2b111b'];
+ const dark=p.bg==='#140a0b', shades=dark?['#24100f','#41151a','#621b24','#82242e','#a3323d','#bf4851','#d96369','#ed8285','#f7a3a2','#ffc2ba','#ffdbce','#fff0e4']:['#f1e2dd','#ead4cd','#dfbeb6','#d2a59d','#c28a83','#ad6e69','#965552','#803e40','#692e34','#54232c','#401a25','#2b111b'].reverse();
  const pitch=280/portraitSize;
- let s='';for(let y=0;y<portraitSize;y++)for(let x=0;x<portraitSize;x++){const level=Math.min(shades.length-1,Math.floor(portrait[y*portraitSize+x]/256*shades.length));s+=`<rect class="pixel" style="animation-delay:${((x+y)/(portraitSize*2)).toFixed(3)}s" x="${(28+x*pitch).toFixed(2)}" y="${(28+y*pitch).toFixed(2)}" width="${(pitch-.55).toFixed(2)}" height="${(pitch-.55).toFixed(2)}" rx=".55" fill="${shades[level]}"/>`;}
+ let s='';for(let y=0;y<portraitSize;y++)for(let x=0;x<portraitSize;x++){const index=y*portraitSize+x,level=Math.min(shades.length-1,Math.floor((.16+.84*portrait[index]/256)*shades.length));s+=`<rect class="pixel" style="animation-delay:${((x+y)/(portraitSize*2)).toFixed(3)}s" x="${(28+x*pitch).toFixed(2)}" y="${(28+y*pitch).toFixed(2)}" width="${(pitch-.55).toFixed(2)}" height="${(pitch-.55).toFixed(2)}" rx=".55" fill="${background.has(index)?p.empty:shades[level]}"/>`;}
  let cursor=0;for(const char of c.name.toUpperCase()){if(char===' '){cursor+=4;continue;}const rows=glyphs[char];if(!rows)throw new Error(`Missing square glyph: ${char}`);rows.forEach((row,y)=>[...row].forEach((bit,x)=>{s+=sq(350+(cursor+x)*11,49+y*11,8,bit==='1',cursor+x);}));cursor+=6;}
  for(let x=0;x<73;x++)s+=sq(350+x*11,157,5,x%7===0,x);
  return s+text(350,201,c.role,19,p.muted)+text(350,245,'Building useful software. Learning through projects.',21)+text(350,286,'[ code ]  [ build ]  [ learn ]  [ repeat ]',18,p.accent);
