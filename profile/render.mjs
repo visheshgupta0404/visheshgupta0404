@@ -34,7 +34,26 @@ card('header',1280,500,({p,text,sq})=>{
 card('about',1280,236,({p,text,sq})=>text(35,42,'git log --graph  /  about',22,p.accent)+c.about.map((s,i)=>sq(36,75+i*48,10,true,i)+text(67,86+i*48,`${createHash('sha1').update(s).digest('hex').slice(0,7)} ${i===0?'(HEAD → main) ':''}${s}`,21)).join(''));
 card('stack',1280,240,({p,text,sq})=>text(35,40,'toolkit / selected technologies',22,p.accent)+c.stack.map((s,i)=>{const x=30+(i%8)*156,y=68+Math.floor(i/8)*78;return sq(x,y,10,true,i)+text(x,y+39,s,17);}).join(''));
 card('projects',1280,80,({text,p})=>text(35,49,'selected projects / explore the code',24,p.accent));
-c.projects.forEach((project,i)=>card(`project-${i}`,630,226,({text,p,sq})=>sq(30,30,12,true,i)+text(55,43,project.name,27)+text(30,94,project.description,18)+text(30,124,project.detail,18)+text(30,183,project.tags,16,p.accent)));
+c.projects.forEach((project,i)=>card(`project-${i}`,630,226,({text,p})=>{
+ const delay=i*.22;
+ const styles=`<style>
+ .project-square{animation:project-build 12s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .project-copy{animation:project-reveal 12s ease-out infinite}
+ .project-sweep{animation:project-sweep 12s ease-in-out infinite;opacity:0}
+ @keyframes project-build{0%,2%{opacity:.15;transform:scale(.25)}12%,88%{opacity:1;transform:scale(1)}96%,100%{opacity:.15;transform:scale(.25)}}
+ @keyframes project-reveal{0%,3%{opacity:.35;transform:translateY(4px)}13%,94%{opacity:1;transform:translateY(0)}100%{opacity:.35;transform:translateY(4px)}}
+ @keyframes project-sweep{0%,16%{opacity:0;transform:translateX(-130px)}19%{opacity:.13}42%{opacity:.13}45%,100%{opacity:0;transform:translateX(760px)}}
+ @media(prefers-reduced-motion:reduce){.project-square,.project-copy,.project-sweep{animation:none}.project-sweep{opacity:0}}
+ </style>`;
+ const cell=(x,y,size,n,fill=p.accent)=>`<rect class="project-square" style="animation-delay:${(delay+n*.025).toFixed(3)}s" x="${x}" y="${y}" width="${size}" height="${size}" rx="1.5" fill="${fill}"/>`;
+ const copy=(body,offset)=>`<g class="project-copy" style="animation-delay:${delay+offset}s">${body}</g>`;
+ return styles+`<defs><clipPath id="card-clip"><rect x="2" y="2" width="626" height="222" rx="17"/></clipPath><linearGradient id="sweep"><stop stop-color="${p.accent}" stop-opacity="0"/><stop offset=".5" stop-color="${p.accent}"/><stop offset="1" stop-color="${p.accent}" stop-opacity="0"/></linearGradient></defs>`
+ +cell(30,30,12,0)+copy(text(55,43,project.name,27),0)
+ +copy(text(30,94,project.description,18)+text(30,124,project.detail,18),.12)
+ +copy(text(30,183,project.tags,16,p.accent),.24)
+ +Array.from({length:38},(_,n)=>cell(30+n*15,205,5,n,n%5===0?p.muted:p.accent)).join('')
+ +`<g clip-path="url(#card-clip)"><rect class="project-sweep" style="animation-delay:${delay}s" x="0" y="2" width="120" height="222" fill="url(#sweep)"/></g>`;
+}));
 c.links.forEach(([label],i)=>card(`link-${i}`,300,68,({text,sq})=>sq(22,27,10,true,i)+text(48,43,label,22)));
 if(data){const co=data.contributionsCollection, cal=co.contributionCalendar;
 const languages={};for(const repo of data.repositories.nodes)for(const edge of repo.languages.edges)languages[edge.node.name]=(languages[edge.node.name]||0)+edge.size;
