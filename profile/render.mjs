@@ -4,10 +4,15 @@ import sharp from 'sharp';
 const root = new URL('../',import.meta.url), c=JSON.parse(await readFile(new URL('config.json',import.meta.url)));
 let data; try {data=JSON.parse(await readFile(new URL('data/github.json',import.meta.url)));} catch {}
 const out=new URL('cards/',import.meta.url); await mkdir(out,{recursive:true});
-// A dense rectangular mosaic keeps natural skin tones and the full formal outfit.
+// Dense square cells preserve facial and outfit detail in the README palette.
 const portraitCols=100,portraitRows=112;
 const portraitSource=await readFile(new URL('../assets/professional-portrait.png',import.meta.url));
 const rgb=await sharp(portraitSource).resize(portraitCols,portraitRows,{fit:'cover',position:'south'}).removeAlpha().raw().toBuffer();
+const background=new Set(),queue=[];
+const visit=i=>{if(i<0||i>=portraitCols*portraitRows||background.has(i))return;const x=i%portraitCols,y=Math.floor(i/portraitCols);if(y>76&&x>28&&x<72)return;const colors=[rgb[i*3],rgb[i*3+1],rgb[i*3+2]];if(Math.max(...colors)-Math.min(...colors)>18||Math.min(...colors)<140)return;background.add(i);queue.push(i);};
+for(let y=0;y<portraitRows;y++){visit(y*portraitCols);visit(y*portraitCols+portraitCols-1);}for(let x=0;x<portraitCols;x++)visit(x);
+for(let k=0;k<queue.length;k++){const i=queue[k],x=i%portraitCols;if(x>0)visit(i-1);if(x<portraitCols-1)visit(i+1);visit(i-portraitCols);visit(i+portraitCols);}
+const mix=(a,b,t)=>{const parse=s=>s.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));const first=parse(a),last=parse(b);return '#'+first.map((v,i)=>Math.round(v+(last[i]-v)*t).toString(16).padStart(2,'0')).join('');};
 const glyphs={V:['10001','10001','10001','10001','10001','01010','00100'],I:['11111','00100','00100','00100','00100','00100','11111'],S:['01111','10000','10000','01110','00001','00001','11110'],H:['10001','10001','10001','11111','10001','10001','10001'],E:['11111','10000','10000','11110','10000','10000','11111'],G:['01111','10000','10000','10111','10001','10001','01110'],U:['10001','10001','10001','10001','10001','10001','01110'],P:['11110','10001','10001','11110','10000','10000','10000'],T:['11111','00100','00100','00100','00100','00100','00100'],A:['01110','10001','10001','11111','10001','10001','10001']};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const names=[];
@@ -19,8 +24,9 @@ function card(name,w,h,draw){ names.push(name); for(const theme of ['dark','ligh
 const awaitWrite=[];
 card('header',1280,500,({p,text,sq})=>{
  const pitch=4;
- let s=`<rect x="26" y="24" width="404" height="452" rx="5" fill="${p.line}"/>`;
- for(let y=0;y<portraitRows;y++)for(let x=0;x<portraitCols;x++){const i=(y*portraitCols+x)*3,color=`rgb(${rgb[i]},${rgb[i+1]},${rgb[i+2]})`;s+=`<rect class="portrait-cell" style="animation-delay:${((x+y)/(portraitCols+portraitRows)*.7).toFixed(3)}s" x="${28+x*pitch}" y="${26+y*pitch}" width="3.8" height="3.8" rx=".2" fill="${color}"/>`;}
+ const dark=p.bg==='#140a0b',shadow=dark?'#591c28':'#54212b',mid=dark?'#d54b59':'#b9696c',highlight=dark?'#ffd1c9':'#f8dfd7';
+ let s='';
+ for(let y=0;y<portraitRows;y++)for(let x=0;x<portraitCols;x++){const index=y*portraitCols+x,i=index*3,luma=(.2126*rgb[i]+.7152*rgb[i+1]+.0722*rgb[i+2])/255,t=Math.pow(luma,.85);const color=background.has(index)?p.empty:t<.5?mix(shadow,mid,t*2):mix(mid,highlight,(t-.5)*2);s+=`<rect class="portrait-cell" style="animation-delay:${((x+y)/(portraitCols+portraitRows)*.7).toFixed(3)}s" x="${28+x*pitch}" y="${26+y*pitch}" width="3.5" height="3.5" rx=".4" fill="${color}"/>`;}
  let cursor=0;for(const char of c.name.toUpperCase()){if(char===' '){cursor+=4;continue;}const rows=glyphs[char];if(!rows)throw new Error(`Missing square glyph: ${char}`);rows.forEach((row,y)=>[...row].forEach((bit,x)=>{s+=sq(470+(cursor+x)*9.5,112+y*9.5,7.2,bit==='1',cursor+x);}));cursor+=6;}
  for(let x=0;x<73;x++)s+=sq(470+x*9.5,213,4,x%7===0,x);
  return s+text(470,264,'AI/ML Engineering · Data Analysis',22,p.muted)+text(470,300,'Full-stack Development',22,p.muted)+text(470,359,'Building useful software.',24)+text(470,394,'Learning through projects.',24)+text(470,449,'[ code ]  [ build ]  [ learn ]  [ repeat ]',17,p.accent);
