@@ -1,0 +1,22 @@
+{
+  "name": "vishesh-profile-cards",
+  "version": "1.0.0",
+  "description": "Animated contribution-square GitHub profile cards",
+  "scripts": {
+    "render": "node profile/render.mjs",
+    "fetch": "node profile/fetch.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/visheshgupta0404/visheshgupta0404.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/visheshgupta0404/visheshgupta0404/issues"
+  },
+  "homepage": "https://github.com/visheshgupta0404/visheshgupta0404#readme",
+  "dependencies": {
+    "sharp": "0.35.6"
+  },
+  "private": true
+}

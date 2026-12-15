@@ -1,9 +1,12 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import sharp from 'sharp';
 const root = new URL('../',import.meta.url), c=JSON.parse(await readFile(new URL('config.json',import.meta.url)));
 let data; try {data=JSON.parse(await readFile(new URL('data/github.json',import.meta.url)));} catch {}
 const out=new URL('cards/',import.meta.url); await mkdir(out,{recursive:true});
-const portrait=(await readFile(new URL('../assets/ascii-portrait.png',import.meta.url))).toString('base64');
+// Average the existing portrait into actual contribution-style square cells.
+const portrait=await sharp(await readFile(new URL('../assets/ascii-portrait.png',import.meta.url))).resize(40,40,{fit:'cover'}).grayscale().raw().toBuffer();
+const glyphs={V:['10001','10001','10001','10001','10001','01010','00100'],I:['11111','00100','00100','00100','00100','00100','11111'],S:['01111','10000','10000','01110','00001','00001','11110'],H:['10001','10001','10001','11111','10001','10001','10001'],E:['11111','10000','10000','11110','10000','10000','11111'],G:['01111','10000','10000','10111','10001','10001','01110'],U:['10001','10001','10001','10001','10001','10001','01110'],P:['11110','10001','10001','11110','10000','10000','10000'],T:['11111','00100','00100','00100','00100','00100','00100'],A:['01110','10001','10001','11111','10001','10001','10001']};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const names=[];
 function card(name,w,h,draw){ names.push(name); for(const theme of ['dark','light']){const dark=theme==='dark',p={bg:dark?'#140a0b':'#fbf3ec',fg:dark?'#fbf3ec':'#1e0b0c',muted:dark?'#ba9f9b':'#765650',line:dark?'#49262b':'#ead3cc',empty:dark?'#2c1519':'#f1e2dd',accent:dark?'#ff5a5e':'#b51620'};
@@ -12,7 +15,13 @@ function card(name,w,h,draw){ names.push(name); for(const theme of ['dark','ligh
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(name)}"><style>text{font-family:ui-monospace,Consolas,monospace}.pixel{animation:build 12s infinite;transform-box:fill-box;transform-origin:center}@keyframes build{0%,4%{opacity:.2;transform:scale(.3)}12%,92%{opacity:1;transform:scale(1)}100%{opacity:.2;transform:scale(.3)}}@media(prefers-reduced-motion:reduce){.pixel{animation:none}}</style><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="18" fill="${p.bg}" stroke="${p.line}"/>${draw({p,text,sq})}</svg>`;
  awaitWrite.push(writeFile(new URL(`${name}-${theme}.svg`,out),svg));}}
 const awaitWrite=[];
-card('header',1280,300,({p,text,sq})=>{let s=`<image x="30" y="22" width="240" height="255" href="data:image/png;base64,${portrait}"/>`;for(let x=0;x<40;x++)s+=sq(302+x*20,263,7,x%4!==0,x);return s+text(300,80,'VISHESH GUPTA',48)+text(302,126,c.role,20,p.muted)+text(302,183,'Building useful software. Learning through projects.',22)+text(302,235,'[ code ]  [ build ]  [ learn ]  [ repeat ]',18,p.accent);});
+card('header',1280,340,({p,text,sq})=>{
+ const dark=p.bg==='#140a0b', shades=dark?['#24100f','#5a0d12','#80121a','#aa1823','#d72c39','#f85860','#ffb3ac']:['#f1e2dd','#edc7be','#dc9a90','#c77068','#ac4947','#872a30','#59171f'];
+ let s='';for(let y=0;y<40;y++)for(let x=0;x<40;x++){const level=Math.min(6,Math.floor(portrait[y*40+x]/256*7));s+=`<rect class="pixel" style="animation-delay:${((x+y)/80).toFixed(3)}s" x="${28+x*7}" y="${28+y*7}" width="5.5" height="5.5" rx="1" fill="${shades[level]}"/>`;}
+ let cursor=0;for(const char of c.name.toUpperCase()){if(char===' '){cursor+=4;continue;}const rows=glyphs[char];if(!rows)throw new Error(`Missing square glyph: ${char}`);rows.forEach((row,y)=>[...row].forEach((bit,x)=>{s+=sq(350+(cursor+x)*11,49+y*11,8,bit==='1',cursor+x);}));cursor+=6;}
+ for(let x=0;x<73;x++)s+=sq(350+x*11,157,5,x%7===0,x);
+ return s+text(350,201,c.role,19,p.muted)+text(350,245,'Building useful software. Learning through projects.',21)+text(350,286,'[ code ]  [ build ]  [ learn ]  [ repeat ]',18,p.accent);
+});
 card('about',1280,236,({p,text,sq})=>text(35,42,'git log --graph  /  about',22,p.accent)+c.about.map((s,i)=>sq(36,75+i*48,10,true,i)+text(67,86+i*48,`${createHash('sha1').update(s).digest('hex').slice(0,7)} ${i===0?'(HEAD → main) ':''}${s}`,21)).join(''));
 card('stack',1280,240,({p,text,sq})=>text(35,40,'toolkit / selected technologies',22,p.accent)+c.stack.map((s,i)=>{const x=30+(i%8)*156,y=68+Math.floor(i/8)*78;return sq(x,y,10,true,i)+text(x,y+39,s,17);}).join(''));
 card('projects',1280,80,({text,p})=>text(35,49,'selected projects / explore the code',24,p.accent));
