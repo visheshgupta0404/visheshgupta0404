@@ -19,7 +19,7 @@ const names=[];
 function card(name,w,h,draw){ names.push(name); for(const theme of ['dark','light']){const dark=theme==='dark',p={bg:dark?'#140a0b':'#fbf3ec',fg:dark?'#fbf3ec':'#1e0b0c',muted:dark?'#ba9f9b':'#765650',line:dark?'#49262b':'#ead3cc',empty:dark?'#2c1519':'#f1e2dd',accent:dark?'#ff5a5e':'#b51620'};
  const text=(x,y,t,size=20,color=p.fg)=>`<text x="${x}" y="${y}" fill="${color}" font-size="${size}">${esc(t)}</text>`;
  const sq=(x,y,size,active,i=0)=>`<rect class="pixel" style="animation-delay:${(i%40)*.018}s" x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${active?p.accent:p.empty}"/>`;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(name)}"><style>text{font-family:ui-monospace,Consolas,monospace}.portrait-cell{animation:portrait-build 12s infinite}@keyframes portrait-build{0%{opacity:.55}10%,100%{opacity:1}}.pixel{animation:build 12s infinite;transform-box:fill-box;transform-origin:center}@keyframes build{0%,4%{opacity:.2;transform:scale(.3)}12%,92%{opacity:1;transform:scale(1)}100%{opacity:.2;transform:scale(.3)}}@media(prefers-reduced-motion:reduce){.pixel,.portrait-cell{animation:none}}</style><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="18" fill="${p.bg}" stroke="${p.line}"/>${draw({p,text,sq})}</svg>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(name)}"><style>text{font-family:ui-monospace,Consolas,monospace}.portrait-cell{animation:portrait-build 8s infinite}@keyframes portrait-build{0%{opacity:.55}10%,100%{opacity:1}}.pixel{animation:build 8s infinite;transform-box:fill-box;transform-origin:center}@keyframes build{0%,4%{opacity:.2;transform:scale(.3)}12%,92%{opacity:1;transform:scale(1)}100%{opacity:.2;transform:scale(.3)}}@media(prefers-reduced-motion:reduce){.pixel,.portrait-cell{animation:none}}</style><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="18" fill="${p.bg}" stroke="${p.line}"/>${draw({p,text,sq})}</svg>`;
  awaitWrite.push(writeFile(new URL(`${name}-${theme}.svg`,out),svg));}}
 const awaitWrite=[];
 card('header',1280,500,({p,text,sq})=>{
@@ -37,15 +37,15 @@ card('projects',1280,80,({text,p})=>text(35,49,'selected projects / explore the 
 c.projects.forEach((project,i)=>card(`project-${i}`,630,226,({text,p})=>{
  const delay=i*.22;
  const styles=`<style>
- .project-square{animation:project-build 12s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
- .project-copy{animation:project-reveal 12s ease-out infinite}
- .project-sweep{animation:project-sweep 12s ease-in-out infinite;opacity:0}
- @keyframes project-build{0%,2%{opacity:.15;transform:scale(.25)}12%,88%{opacity:1;transform:scale(1)}96%,100%{opacity:.15;transform:scale(.25)}}
- @keyframes project-reveal{0%,3%{opacity:.35;transform:translateY(4px)}13%,94%{opacity:1;transform:translateY(0)}100%{opacity:.35;transform:translateY(4px)}}
- @keyframes project-sweep{0%,16%{opacity:0;transform:translateX(-130px)}19%{opacity:.13}42%{opacity:.13}45%,100%{opacity:0;transform:translateX(760px)}}
+ .project-square{animation:project-build 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .project-copy{animation:project-reveal 6s ease-out infinite}
+ .project-sweep{animation:project-sweep 6s ease-in-out infinite;opacity:0}
+ @keyframes project-build{0%,100%{opacity:.28;transform:scale(.6)}45%,65%{opacity:1;transform:scale(1.35)}}
+ @keyframes project-reveal{0%,100%{opacity:.82;transform:translateY(1px)}15%,90%{opacity:1;transform:translateY(0)}}
+ @keyframes project-sweep{0%{opacity:0;transform:translateX(-130px)}8%{opacity:.23}55%{opacity:.23}65%,100%{opacity:0;transform:translateX(760px)}}
  @media(prefers-reduced-motion:reduce){.project-square,.project-copy,.project-sweep{animation:none}.project-sweep{opacity:0}}
  </style>`;
- const cell=(x,y,size,n,fill=p.accent)=>`<rect class="project-square" style="animation-delay:${(delay+n*.025).toFixed(3)}s" x="${x}" y="${y}" width="${size}" height="${size}" rx="1.5" fill="${fill}"/>`;
+ const cell=(x,y,size,n,fill=p.accent)=>`<rect class="project-square" style="animation-delay:${(-delay-n*.055).toFixed(3)}s" x="${x}" y="${y}" width="${size}" height="${size}" rx="1.5" fill="${fill}"/>`;
  const copy=(body,offset)=>`<g class="project-copy" style="animation-delay:${delay+offset}s">${body}</g>`;
  return styles+`<defs><clipPath id="card-clip"><rect x="2" y="2" width="626" height="222" rx="17"/></clipPath><linearGradient id="sweep"><stop stop-color="${p.accent}" stop-opacity="0"/><stop offset=".5" stop-color="${p.accent}"/><stop offset="1" stop-color="${p.accent}" stop-opacity="0"/></linearGradient></defs>`
  +cell(30,30,12,0)+copy(text(55,43,project.name,27),0)
@@ -65,7 +65,10 @@ card('activity',1280,290,({text,p,sq})=>{let s=text(35,40,`public activity / ${c
 }
 card('footer',1280,88,({text,p,sq})=>text(35,52,'git push origin main',22,p.accent)+Array.from({length:16},(_,i)=>sq(490+i*17,33,11,true,i)).join('')+text(830,52,'Everything up-to-date',20,p.muted));
 await Promise.all(awaitWrite);
-const pic=(n,width='100%',alt=n)=>`<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${n}-dark.svg"><img src="profile/cards/${n}-light.svg" width="${width}" alt="${esc(alt)}"></picture>`;
+// Content versions stop cached old images from hiding animation changes.
+const versions={};await Promise.all(names.flatMap(n=>['dark','light'].map(async theme=>{const key=`${n}-${theme}`;versions[key]=createHash('sha256').update(await readFile(new URL(`${key}.svg`,out))).digest('hex').slice(0,10);} )));
+const asset=(n,theme)=>`profile/cards/${n}-${theme}.svg?v=${versions[`${n}-${theme}`]}`;
+const pic=(n,width='100%',alt=n)=>`<picture><source media="(prefers-color-scheme: dark)" srcset="${asset(n,'dark')}"><img src="${asset(n,'light')}" width="${width}" alt="${esc(alt)}"></picture>`;
 let md=`<!-- Generated by profile/render.mjs. Edit profile/config.json. -->\n\n${pic('header','100%',`${c.name} — ${c.role}`)}\n\n${pic('about')}\n\n${pic('stack')}\n\n`;
 md+='<details>\n<summary>Full toolkit & supporting libraries</summary>\n\n'+await readFile(new URL('toolkit.md',import.meta.url),'utf8')+'\n</details>\n\n';
 if(data)md+=pic('stats','49%','Last-year commits, PRs and issues; current public repository stars and count')+'\n'+pic('languages','49%','Language byte shares across public non-fork repositories')+'\n\n'+pic('activity','100%','GitHub contribution calendar and public activity totals')+'\n\n';
