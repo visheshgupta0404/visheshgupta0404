@@ -8,7 +8,10 @@
     {"name":"Syncora", "description":"Watch YouTube together with synced playback,", "detail":"shared playlists and realtime room chat.", "tags":"React · Supabase · Realtime", "url":"https://github.com/visheshgupta0404/Syncora", "live":"https://syncoramoments.pages.dev/"},
     {"name":"PlagLe", "description":"Document similarity analysis with TF-IDF,", "detail":"cosine similarity and downloadable reports.", "tags":"Python · FastAPI · NLP | Fork", "url":"https://github.com/visheshgupta0404/PlagLe"},
     {"name":"ExamEngine", "description":"College assessments with role-based access,", "detail":"timed exams, autosave and grading workflows.", "tags":"JavaScript · Supabase · PostgreSQL", "url":"https://github.com/visheshgupta0404/ExamEngine", "live":"https://visheshgupta0404.github.io/ExamEngine/"},
-    {"name":"DispatchLens", "description":"Explore delivery delays through SQL metrics", "detail":"and an interactive historical-data dashboard.", "tags":"Python · SQL · JavaScript | Private source", "url":"https://visheshgupta0404.github.io/DispatchLens/"}
+    {"name":"DispatchLens", "description":"Explore delivery delays through SQL metrics", "detail":"and an interactive historical-data dashboard.", "tags":"Python · SQL · JavaScript | Private source", "url":"https://visheshgupta0404.github.io/DispatchLens/"},
+    {"name":"Scholarship Keep", "description":"Bilingual AI document plans with source quotes,", "detail":"OCR, action checklists and calendar exports.", "tags":"React · TypeScript · Gemini · Cloudflare", "url":"https://github.com/visheshgupta0404/scholarship-keep", "live":"https://scholarship-keep.visheshg990.workers.dev"},
+    {"name":"FixOnce", "description":"An AI incident assistant that recalls past fixes", "detail":"and proposes actions for human approval.", "tags":"Python · FastAPI · Meko · Docker | Team", "url":"https://github.com/visheshgupta0404/FixOnce"},
+    {"name":"TrioPlan", "description":"Three AI roles plan, review and revise events", "detail":"with code checks for budgets and schedules.", "tags":"AI agents · Structured handoffs · Validation", "url":"https://github.com/visheshgupta0404/trioplan-promptwars", "live":"https://trioplan-promptwars-vishesh.curlychant8.chatgpt.site"}
   ],
   "links": [
     ["GitHub", "https://github.com/visheshgupta0404"],
