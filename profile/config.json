@@ -1,0 +1,19 @@
+{
+  "username": "visheshgupta0404",
+  "name": "Vishesh Gupta",
+  "role": "AI/ML Engineering · Data Analysis · Full-stack Development",
+  "about": ["build: useful products for real-world problems", "explore: machine learning and data analysis", "ship: realtime experiences and assessment tools"],
+  "stack": ["Python", "JavaScript", "TypeScript", "Java", "React", "Next.js", "Node.js", "FastAPI", "PostgreSQL", "Supabase", "pandas", "scikit-learn", "Git", "Docker", "GitHub Actions", "Playwright"],
+  "projects": [
+    {"name":"Syncora", "description":"Watch YouTube together with synced playback,", "detail":"shared playlists and realtime room chat.", "tags":"React · Supabase · Realtime", "url":"https://github.com/visheshgupta0404/Syncora", "live":"https://syncoramoments.pages.dev/"},
+    {"name":"PlagLe", "description":"Document similarity analysis with TF-IDF,", "detail":"cosine similarity and downloadable reports.", "tags":"Python · FastAPI · NLP | Fork", "url":"https://github.com/visheshgupta0404/PlagLe"},
+    {"name":"ExamEngine", "description":"College assessments with role-based access,", "detail":"timed exams, autosave and grading workflows.", "tags":"JavaScript · Supabase · PostgreSQL", "url":"https://github.com/visheshgupta0404/ExamEngine", "live":"https://visheshgupta0404.github.io/ExamEngine/"},
+    {"name":"DispatchLens", "description":"Explore delivery delays through SQL metrics", "detail":"and an interactive historical-data dashboard.", "tags":"Python · SQL · JavaScript | Private source", "url":"https://visheshgupta0404.github.io/DispatchLens/"}
+  ],
+  "links": [
+    ["GitHub", "https://github.com/visheshgupta0404"],
+    ["LinkedIn", "https://www.linkedin.com/in/visheshgupta0404"],
+    ["Email", "mailto:visheshg990@gmail.com"],
+    ["LeetCode", "https://leetcode.com/u/visheshgupta0404/"]
+  ]
+}
