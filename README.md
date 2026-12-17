@@ -40,10 +40,10 @@
 
 </details>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=9babdcebb2"><img src="profile/cards/stats-light.svg?v=5d71bbdeb0" width="49%" alt="Last-year commits, PRs and issues; current public repository stars and count"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=477765e9ef"><img src="profile/cards/stats-light.svg?v=8d2dfad671" width="49%" alt="Last-year commits, PRs and issues; current public repository stars and count"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg?v=c3dfe4cfda"><img src="profile/cards/languages-light.svg?v=dc8bc42e10" width="49%" alt="Language byte shares across public non-fork repositories"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg?v=3d7ccd291f"><img src="profile/cards/activity-light.svg?v=0f5b5f3f89" width="100%" alt="GitHub contribution calendar and public activity totals"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg?v=0be81aa261"><img src="profile/cards/activity-light.svg?v=89af565c4a" width="100%" alt="GitHub contribution calendar and public activity totals"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-dark.svg?v=bbd5e59b9e"><img src="profile/cards/projects-light.svg?v=a4a0070e8d" width="100%" alt="projects"></picture>
 
