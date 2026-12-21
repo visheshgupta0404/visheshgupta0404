@@ -43,7 +43,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg?v=32cdcd6944"><img src="profile/cards/stats-light.svg?v=daa1963dbb" width="49%" alt="Last-year commits, PRs and issues; current public repository stars and count"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg?v=5e7ca1fa2b"><img src="profile/cards/languages-light.svg?v=6be004490b" width="49%" alt="Language byte shares across public non-fork repositories"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg?v=2d1737ba0c"><img src="profile/cards/activity-light.svg?v=1804c5cc36" width="100%" alt="GitHub contribution calendar and public activity totals"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg?v=d10d76d81d"><img src="profile/cards/activity-light.svg?v=0fb2800494" width="100%" alt="GitHub contribution calendar and public activity totals"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-dark.svg?v=bbd5e59b9e"><img src="profile/cards/projects-light.svg?v=a4a0070e8d" width="100%" alt="projects"></picture>
 
