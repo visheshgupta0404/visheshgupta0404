@@ -2,6 +2,8 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/header-dark.svg?v=4ca99b2f7d"><img src="profile/cards/header-light.svg?v=a748a3bfe8" width="100%" alt="Vishesh Gupta — AI/ML Engineering · Data Analysis · Full-stack Development"></picture>
 
+<a href="https://visheshgupta.pages.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/portfolio-dark.svg?v=acafdf90bb"><img src="profile/cards/portfolio-light.svg?v=cfcb195aea" width="100%" alt="Portfolio: walk through my 3D apartment at visheshgupta.pages.dev"></picture></a>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg?v=4d97287c13"><img src="profile/cards/about-light.svg?v=294fed186d" width="100%" alt="about"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg?v=41125a1bac"><img src="profile/cards/stack-light.svg?v=9087a33be4" width="100%" alt="stack"></picture>
